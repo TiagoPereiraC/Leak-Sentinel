@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>es.srshiroh</groupId>
+        <artifactId>LeakSentinel-parent</artifactId>
+        <version>1.2</version>
+    </parent>
+
+    <artifactId>leaksentinel-bukkit</artifactId>
+    <version>${project.version}</version> <!-- Inherit from parent -->
+    <packaging>jar</packaging>
+
+    <name>LeakSentinel Bukkit</name>
+    <description>Bukkit module for LeakSentinel</description>
+
+    <properties>
+        <project.build.finalName>LeakSentinel-Bukkit-${project.version}</project.build.finalName>
+    </properties>
+
+    <dependencies>
+        <!-- Paper API (Bukkit) -->
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+            <version>1.20.6-R0.1-SNAPSHOT</version> <!-- Updated to a more recent version -->
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- nLogin API (Bukkit version, if needed for future Bukkit listener) -->
+        <dependency>
+            <groupId>com.nickuc.login</groupId>
+            <artifactId>api</artifactId>
+            <!-- Version managed by parent -->
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- JSON library (if needed by Bukkit-specific code, e.g. a Bukkit ApiManager) -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <!-- Version managed by parent -->
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <!-- Version and configuration inherited from parent's pluginManagement -->
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <!-- Version inherited from parent's pluginManagement -->
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <relocations>
+                                <relocation>
+                                    <pattern>org.json</pattern>
+                                    <shadedPattern>es.shiroh.leaksentinel_bukkit.libs.orgjson</shadedPattern> <!-- Important to relocate -->
+                                </relocation>
+                            </relocations>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>plugin.yml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>plugin.yml</exclude>
+                </excludes>
+            </resource>
+        </resources>
+    </build>
+</project>

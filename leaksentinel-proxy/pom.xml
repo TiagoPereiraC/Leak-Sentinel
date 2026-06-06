@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>es.srshiroh</groupId>
+        <artifactId>LeakSentinel-parent</artifactId>
+        <version>1.2</version>
+    </parent>
+
+    <artifactId>leaksentinel-proxy</artifactId>
+    <version>${project.version}</version>
+    <packaging>jar</packaging>
+
+    <name>LeakSentinel Proxy</name>
+    <description>Velocity module for LeakSentinel</description>
+
+    <properties>
+        <project.build.finalName>LeakSentinel-Velocity-${project.version}</project.build.finalName>
+    </properties>
+
+    <dependencies>
+        <!-- Velocity API -->
+        <dependency>
+            <groupId>com.velocitypowered</groupId>
+            <artifactId>velocity-api</artifactId>
+            <version>3.4.0-SNAPSHOT</version> <!-- Or a more stable version if available -->
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- nLogin API (if used by ProxyListener or VelocityStandaloneListener directly) -->
+        <dependency>
+            <groupId>com.nickuc.login</groupId>
+            <artifactId>api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- JSON library (needed for ApiManager) -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <relocations>
+                                <relocation>
+                                    <pattern>org.json</pattern>
+                                    <shadedPattern>es.shiroh.leaksentinel.libs.json</shadedPattern>
+                                </relocation>
+                            </relocations>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Main-Class>LeakSentinel</Main-Class>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+</project>

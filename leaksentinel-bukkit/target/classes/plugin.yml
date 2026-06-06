@@ -1,0 +1,21 @@
+name: LeakSentinelBukkit
+version: '1.2'
+main: es.shiroh.leaksentinel_bukkit.LeakSentinelBukkit
+api-version: '1.20'
+author: srshiroh
+description: Displays forwarded leak alerts from LeakSentinel proxy or can run standalone to check passwords using local nLogin events.
+# depend: [nLogin] # Not strictly necessary for just displaying alerts via plugin messages.
+softdepend: [nLogin]
+# load: STARTUP # Or POSTWORLD, depending on when you need it. STARTUP is fine for registering channels.
+
+commands:
+  leaksreload:
+    description: Reloads the LeakSentinelBukkit configuration.
+    usage: /<command>
+    permission: leaksentinel.bukkit.reload
+    # permission-message: "&cYou do not have permission to use this command." # This can be uncommented if desired, but ReloadCommand handles it.
+
+permissions:
+  leaksentinel.bukkit.reload:
+    description: Allows reloading the LeakSentinelBukkit configuration.
+    default: op
