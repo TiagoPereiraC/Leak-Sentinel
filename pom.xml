@@ -12,7 +12,9 @@
     <name>LeakSentinel Parent</name>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>25</java.version>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.version>1.2</project.version> <!-- Define project version for modules -->
     </properties>
@@ -42,7 +44,7 @@
             <dependency>
                 <groupId>org.json</groupId>
                 <artifactId>json</artifactId>
-                <version>20240303</version>
+                <version>20250107</version>
             </dependency>
             <dependency>
                 <groupId>com.nickuc.login</groupId>

@@ -22,6 +22,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -43,6 +45,7 @@ public class ApiManager {
     }
 
     public List<String> getCompromisedPasswords(String username) throws IOException {
+        String encodedUsername = URLEncoder.encode(username, StandardCharsets.UTF_8);
         String requestUrl = apiUrl;
 
         // Handle URLs that already include the endpoint
@@ -50,12 +53,12 @@ public class ApiManager {
             if (!requestUrl.endsWith("/")) {
                 requestUrl += "/";
             }
-            requestUrl += username;
+            requestUrl += encodedUsername;
         } else {
             if (requestUrl.endsWith("/")) {
                 requestUrl = requestUrl.substring(0, requestUrl.length() - 1);
             }
-            requestUrl += "/finder/name/" + username;
+            requestUrl += "/finder/name/" + encodedUsername;
         }
 
         if (debugMode) {
@@ -63,21 +66,23 @@ public class ApiManager {
         }
 
         URL url = new URL(requestUrl);
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        connection.setRequestMethod("GET");
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(5000);
 
         String credentials = apiUsername + ":" + apiPassword;
-        String encodedCredentials = Base64.getEncoder().encodeToString(credentials.getBytes());
-        connection.setRequestProperty("Authorization", "Basic " + encodedCredentials);
+        String encodedCredentials = Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
+        conn.setRequestProperty("Authorization", "Basic " + encodedCredentials);
 
-        int responseCode = connection.getResponseCode();
+        int responseCode = conn.getResponseCode();
 
         if (debugMode) {
             logger.info("Código respuesta API: " + responseCode);
         }
 
         if (responseCode == HttpURLConnection.HTTP_OK) {
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
                 StringBuilder response = new StringBuilder();
                 String line;
                 while ((line = reader.readLine()) != null) {
@@ -127,7 +132,7 @@ public class ApiManager {
             return new ArrayList<>();
         } else {
             String errorResponse = "";
-            try (BufferedReader errorReader = new BufferedReader(new InputStreamReader(connection.getErrorStream()))) {
+            try (BufferedReader errorReader = new BufferedReader(new InputStreamReader(conn.getErrorStream(), StandardCharsets.UTF_8))) {
                 StringBuilder errorBuilder = new StringBuilder();
                 String errorLine;
                 while ((errorLine = errorReader.readLine()) != null) {
